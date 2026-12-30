@@ -1,0 +1,148 @@
+/* Baladeur CD rond : disque sous son couvercle, écran, touches en arc, molette de volume. En bas à droite. */
+#device { place-items: end; background: transparent; padding: 2vh; }
+#device .player, .mini {
+  --lcd: #b5d99a; --ink: #12240f; --fill: #2f5a22;
+  --brush: repeating-linear-gradient(90deg, #ffffff14 0 1px, #00000010 1px 2px, transparent 2px 4px);
+}
+
+/* Boîtier : 25em de diamètre ; tout est placé à l'intérieur en em. */
+#device .player {
+  position: relative; font-size: .76em; width: 25em; height: 25em; margin: 0 0 2.6em; padding: 0;
+  overflow: visible; max-height: none; border: 0; border-radius: 50%; color: #23282b;
+  background:
+    radial-gradient(circle at 7% 33%, #555c60 0 .1em, #e8eaeb .15em .35em, #0000 .4em),
+    radial-gradient(circle at 93% 33%, #555c60 0 .1em, #e8eaeb .15em .35em, #0000 .4em),
+    radial-gradient(circle at 5% 63%, #555c60 0 .1em, #e8eaeb .15em .35em, #0000 .4em),
+    radial-gradient(circle at 95% 63%, #555c60 0 .1em, #e8eaeb .15em .35em, #0000 .4em),
+    var(--brush), linear-gradient(160deg, #e6e8e9 0%, #b4babd 45%, #8c9397 100%);
+  box-shadow: 0 0 0 .45em #24282b, inset 0 0 0 .12em #fff9, inset 0 0 1em #fff5, 0 1em 2.4em #000a;
+}
+/* Charnière du couvercle et flancs en caoutchouc. */
+.player::before {
+  content: ""; position: absolute; top: -.55em; left: 9.5em; width: 6em; height: 1.7em; z-index: 2; border-radius: .35em;
+  background: repeating-linear-gradient(90deg, #4a5054 0 .2em, #9aa1a5 .2em .4em) center / 60% 45% no-repeat,
+    linear-gradient(#e6ebed, #9fa7ab); border: .12em solid #4a5054;
+}
+.player::after {
+  content: ""; position: absolute; inset: -.45em; border-radius: 50%; pointer-events: none;
+  border: .9em solid; border-color: transparent #1c2023;
+}
+
+/* Couvercle transparent et disque, coupé en bas par le boîtier. Il tourne pendant la lecture. */
+.disc {
+  position: absolute; top: 1.5em; left: 4.25em; width: 16.5em; height: 16.5em; border-radius: 50%; overflow: hidden;
+  isolation: isolate; border: .45em solid #dfe4e6; clip-path: inset(0 0 13% 0);
+  box-shadow: inset 0 0 0 .15em #5c6468, inset 0 0 1.2em #000b;
+  background: conic-gradient(from 25deg, #6f86a0, #e9e4c6, #7b6fb0, #d9a7c4, #9fd0c4, #6f86a0);
+}
+.disc.empty { filter: grayscale(1) brightness(.6); }
+.disc img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.disc.spin img { animation: spin 2.4s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.disc::after {
+  content: ""; position: absolute; inset: 37%; border-radius: 50%; border: .35em solid #c8cdcfcc;
+  background: radial-gradient(circle, #15181a 0 42%, #5d6468 46% 66%, #2b3033 70%);
+}
+.disc::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 50%; pointer-events: none;
+  background: linear-gradient(140deg, #ffffff55 0 16%, transparent 36% 72%, #ffffff2b 92%);
+}
+
+/* Écran */
+.lcd {
+  position: absolute; top: 16.2em; left: 6.2em; width: 12.6em; height: 4.9em; padding: .2em .5em; overflow: hidden;
+  color: var(--ink); background: var(--lcd); border: .25em solid #1d2124; border-radius: .6em;
+  box-shadow: inset 0 .15em .5em #0006; font-family: ui-monospace, Consolas, monospace; font-weight: 600; line-height: 1.2;
+}
+.lcd .line { display: flex; justify-content: space-between; gap: .3em; font-size: .82em; white-space: nowrap; }
+.lcd .line:first-child small:first-child, .lcd #lcdArtist { display: none; }
+.lcd h2 { margin: 0; font-size: 1em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#seek { display: block; width: 100%; height: .7em; margin: .1em 0 0; padding: 0; accent-color: var(--fill); }
+#deviceMessage { position: absolute; inset: 0; margin: 0; padding: .3em .5em; font-size: .8em; background: var(--lcd); }
+#deviceMessage:empty { display: none; }
+#deviceMessage.error { color: #8a1c0f; }
+
+/* Touches en arc */
+.keys button, .mini-keys button {
+  color: #fff; background: linear-gradient(#41484c, #15181a); border: 1px solid #0b0d0e; border-radius: .6em;
+  box-shadow: inset 0 1px 0 #ffffff33, 0 .18em 0 #50575b;
+}
+.keys button { position: absolute; width: 2.8em; height: 2.2em; padding: 0; border-radius: 50%; }
+.keys button:active, .modes button:active, .mini-keys button:active { transform: translateY(.1em); box-shadow: none; }
+#keyPrevious { left: 3.3em; top: 19.2em; rotate: 30deg; }
+#keyStop { left: 7.6em; top: 21.5em; rotate: 13deg; }
+.keys #keyPlay { left: 10.7em; top: 21.7em; width: 3.6em; height: 2.6em; }
+#keyNext { left: 14.6em; top: 21.5em; rotate: -13deg; }
+#keyEject { left: 18.9em; top: 19.2em; rotate: -30deg; }
+
+/* Attention : ces boutons ont une police réduite (.66em), leurs cotes sont exprimées dans cette police. */
+/* Répétition et aléatoire à gauche de l'écran ; son et molette à droite. */
+.player-top button, .modes button, #pickInsert {
+  color: #23282b; background: linear-gradient(#f4f5f5, #b7bdc0); border: 1px solid #5f666a; border-radius: 1em;
+  box-shadow: 0 2px 2px #0005;
+}
+.modes button { position: absolute; font-size: .66em; padding: .15em .2em; line-height: 1.15; }
+#modeRepeat { left: 2.3em; top: 22.4em; width: 6.7em; height: 3.2em; }
+#modeShuffle { left: 2.3em; top: 26.4em; width: 6.7em; height: 2.3em; }
+.modes #modeMute { left: 30.6em; top: 22.8em; width: 2.6em; height: 2.2em; }
+.modes button.on { color: var(--lcd); background: linear-gradient(#30373a, #20352c); }
+#playerVolume { position: absolute; left: 19.4em; top: 17.6em; width: 4.2em; margin: 0; padding: 0; accent-color: #2b3033; }
+
+/* Petits boutons hors du boîtier */
+.player-top { position: absolute; top: -.6em; right: -.6em; z-index: 3; display: flex; gap: .3em; font-size: .75em; }
+.player-top button { padding: .2em .7em; }
+
+/* Choix de la chanson, sous le boîtier */
+#deviceTracks, #pickTrack, #noCd {
+  color: var(--ink); background: var(--lcd); border: .25em solid #7d8488; border-radius: .7em;
+  font-family: ui-monospace, Consolas, monospace;
+}
+#deviceTracks { list-style: none; margin: 0; padding: .3em; }
+#pickTrack { position: absolute; top: calc(100% + .9em); left: 3em; width: 19em; padding: .3em; font-size: .85em; }
+
+/* Choix d'un CD : posé sur le couvercle tant qu'aucun disque n'est inséré. */
+#deviceShelf {
+  position: absolute; z-index: 2; top: 4em; left: 5em; width: 15em; padding: .6em; border-radius: .8em;
+  color: #f1f1e8; background: #1a1d1fee; border: .15em solid #5f666a;
+}
+#deviceShelf h3 { margin: 0 0 .5em; font-size: .95em; text-align: center; }
+#devicePick { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .4em; }
+#pickCover { width: 2.6em; height: 2.6em; flex: none; object-fit: cover; border-radius: 50%; }
+#pickCd { flex: 1; min-width: 0; padding: .35em; font-size: .85em; }
+#pickInsert { padding: .35em .7em; font-size: .85em; }
+#noCd { margin: 0; padding: .5em; font-size: .85em; text-align: center; }
+
+.mini {
+  position: fixed; right: 2vh; bottom: 2vh; width: 16em; padding: .55em; pointer-events: none; font-size: .85em;
+  background: var(--brush), linear-gradient(160deg, #5b6266, #25292c); border: 2px solid #101213; border-radius: 1em;
+  box-shadow: inset 0 0 0 1px #ffffff30, 0 .6em 1.4em #0008;
+}
+.mini-lcd {
+  padding: .35em .55em; color: var(--ink); background: var(--lcd); border-radius: .45em;
+  box-shadow: inset 0 .12em .35em #0006; font-family: ui-monospace, Consolas, monospace; font-weight: 600;
+}
+.mini .line { display: flex; justify-content: space-between; }
+#miniTitle { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#miniProgress { display: block; width: 100%; height: .4em; margin-top: .25em; accent-color: var(--fill); }
+.mini-keys { display: flex; align-items: center; gap: .3em; margin-top: .5em; }
+.mini-keys button { padding: .2em .5em; }
+.mini-keys input { flex: 1; min-width: 0; padding: 0; accent-color: var(--lcd); }
+/* Commandes en main (raccourci dédié) : la souris agit sur le mini écran. */
+.mini.grab { pointer-events: auto; border-color: var(--lcd); }
+
+#device .mini, .mini { font-size: .76em; width: 15em; }
+
+/* Son : haut-parleur blanc sur touche noire (barré quand le son est coupé), curseur sur fond clair. */
+#device .player .modes #modeMute {
+  left: 19.3em; top: 14.3em; width: 2.9em; height: 2.9em; padding: 0; font-size: 1em; border-radius: 50%;
+  background: linear-gradient(#41484c, #15181a); border: 1px solid #0b0d0e; color: transparent; overflow: hidden;
+}
+#modeMute::before {
+  content: ""; position: absolute; inset: .5em; background: #fff;
+  mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M15 8.5a4.5 4.5 0 0 1 0 7M17.5 5a9 9 0 0 1 0 14" fill="none" stroke="black" stroke-width="2.2" stroke-linecap="round"/></svg>') center / contain no-repeat;
+}
+#device .player .modes #modeMute.muted::before {
+  background: #ff9d96;
+  mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M15 9l7 6M22 9l-7 6" fill="none" stroke="black" stroke-width="2.4" stroke-linecap="round"/></svg>') center / contain no-repeat;
+}
+#playerVolume { left: 19.2em; top: 17.7em; width: 3.5em; height: 1.1em; accent-color: var(--fill); }

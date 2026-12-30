@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Disquaire</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="shop.css">
+  <link rel="stylesheet" href="skin.css">
+  <link rel="stylesheet" href="device.css">
+  <link rel="stylesheet" href="staff.css">
+</head>
+<body>
+  <div id="admin" class="backdrop" hidden>
+    <section class="window" role="dialog" aria-modal="true" aria-labelledby="title">
+      <header>
+        <h1 id="title">Administration musicale</h1>
+        <button type="button" id="close" title="Fermer (Échap)" aria-label="Fermer">✕</button>
+      </header>
+      <nav id="adminNav">
+        <button type="button" data-panel="places">Établissements et prix</button>
+        <button type="button" data-panel="staff">Modération</button>
+      </nav>
+      <p id="message" role="status"></p>
+      <div id="tabPlaces">
+      <details id="priceBox" open>
+        <summary>Prix et limites</summary>
+        <form id="prices" novalidate>
+          <label>Prix des disques
+            <select name="mode"><option value="track">Par piste</option><option value="flat">Forfait single / EP / album</option></select>
+          </label>
+          <label data-mode="track">Prix d'une piste ($) <input name="perTrack" type="number" min="0"></label>
+          <label data-mode="flat">Single ($) <input name="single" type="number" min="0"></label>
+          <label data-mode="flat">EP ($) <input name="ep" type="number" min="0"></label>
+          <label data-mode="flat">Album ($) <input name="album" type="number" min="0"></label>
+          <label>Baladeur ($) <input name="playerPrice" type="number" min="0"></label>
+          <label>Commission sur les ventes (%) <input name="commissionPercent" type="number" min="0" max="100"></label>
+          <label>Publication, par piste ($) <input name="creationFeePerTrack" type="number" min="0"></label>
+          <label>Stock ajouté, par exemplaire ($) <input name="restockFeePerUnit" type="number" min="0"></label>
+          <label>Attente entre deux publications (min, 0 = aucune) <input name="publishCooldownMinutes" type="number" min="0"></label>
+          <label>Publications par jour et par utilisateur (0 = illimité) <input name="publishPerDay" type="number" min="0"></label>
+          <div class="actions">
+            <button type="submit">Enregistrer</button>
+            <button type="button" id="pricesFree">Tout gratuit</button>
+            <button type="button" id="pricesReset">Valeurs d'origine</button>
+          </div>
+        </form>
+      </details>
+      <div class="columns">
+        <div>
+          <h2>Disquaires</h2>
+          <p id="empty">Aucun établissement. Placez-vous en jeu à l'endroit voulu, puis créez le premier.</p>
+          <ul id="list"></ul>
+        </div>
+        <form id="form" novalidate>
+          <h2 id="formTitle">Nouvel établissement</h2>
+          <!-- Seuls les disquaires se créent. Le champ reste pour modifier ou supprimer un ancien studio. -->
+          <label hidden>Type
+            <select name="kind"><option value="shop">Disquaire</option><option value="studio">Studio</option></select>
+          </label>
+          <label>Nom <input name="name" maxlength="60" autocomplete="off"></label>
+          <label>Modèle du PNJ (choisir ci-dessous ou écrire son nom) <input name="model" maxlength="60" autocomplete="off"></label>
+          <details id="pedPicker">
+            <summary>Choisir un PNJ dans la liste, avec images</summary>
+            <label>Catégorie <select id="pedCategory"></select></label>
+            <label>Recherche (nom anglais) <input id="pedSearch" type="search" placeholder="hipster, shop, beach…" autocomplete="off"></label>
+            <div id="pedList" role="group" aria-label="Modèles de PNJ"></div>
+          </details>
+          <label>Animation du PNJ <input name="scenario" maxlength="60" autocomplete="off"></label>
+          <label>Orientation (vide : la vôtre) <input name="heading" type="number" min="0" max="360" step="0.1"></label>
+          <div>
+            <span id="iconLabel">Icône sur la carte</span>
+            <div id="icons" role="group" aria-labelledby="iconLabel"></div>
+            <details id="moreIcons">
+              <summary>Voir toutes les icônes</summary>
+            <label>Toutes les icônes (nom anglais ou numéro) <input id="iconSearch" type="search" placeholder="music, shop, 136…" autocomplete="off"></label>
+            <div id="allIcons" role="group" aria-label="Toutes les icônes"></div>
+            </details>
+          </div>
+          <div class="row">
+            <label>Numéro d'icône <input name="blipSprite" type="number" min="1" max="900"></label>
+            <label>Couleur <input name="blipColor" type="number" min="0" max="85"></label>
+          </div>
+          <div>
+            <span>Couleur du repère</span>
+            <div id="swatches" role="group" aria-label="Couleurs courantes"></div>
+            <details id="moreColors">
+              <summary>Toutes les couleurs</summary>
+              <div id="allColors" role="group" aria-label="Toutes les couleurs"></div>
+            </details>
+            <div id="blipPreview"><span>Aperçu du repère :</span><canvas id="blipCanvas" width="64" height="64"></canvas></div>
+          </div>
+          <label class="check"><input name="blip" type="checkbox" checked> Afficher le repère sur la carte</label>
+          <label class="check" id="moveRow" hidden><input name="move" type="checkbox"> Déplacer à ma position actuelle</label>
+          <div class="actions">
+            <button type="submit" id="submit">Créer à ma position</button>
+            <button type="button" id="cancel" hidden>Annuler</button>
+          </div>
+        </form>
+      </div>
+      </div>
+      <div id="tabStaff" hidden>
+        <nav id="staffNav"></nav>
+        <div id="staffBody"></div>
+      </div>
+    </section>
+  </div>
+  <div id="shop" class="backdrop" hidden>
+    <div id="coverZoom" hidden><img id="coverZoomImage" alt="Pochette en grand"></div>
+    <section class="window wide" role="dialog" aria-modal="true" aria-labelledby="shopName">
+      <header>
+        <h1 id="shopName">Disquaire</h1>
+        <button type="button" id="shopClose" title="Fermer (Échap)" aria-label="Fermer">✕</button>
+      </header>
+      <nav id="tabs">
+        <button type="button" data-tab="catalogue">Catalogue</button>
+        <button type="button" data-tab="ranking">Classements</button>
+        <button type="button" data-tab="library">Favoris et achats</button>
+        <button type="button" data-tab="cart">Panier</button>
+        <button type="button" data-tab="mine">Mes créations</button>
+        <button type="button" data-tab="editor">Créer un disque</button>
+        <button type="button" data-tab="revenue">Recettes</button>
+      </nav>
+      <label id="volumeRow">Volume <input id="volume" type="range" min="0" max="100" step="5"> <output id="volumeValue" for="volume"></output></label>
+      <p id="shopMessage" role="status"></p>
+
+      <div id="tab-catalogue" class="tab">
+        <form id="filters">
+          <input name="search" placeholder="Titre, artiste, label" maxlength="60" aria-label="Rechercher">
+          <select name="genre" aria-label="Genre"></select>
+          <select name="type" aria-label="Type">
+            <option value="">Tous les types</option><option value="single">Single</option>
+            <option value="ep">EP</option><option value="album">Album</option>
+          </select>
+          <input name="year" type="number" min="1900" max="2100" placeholder="Année" aria-label="Année">
+          <select name="explicit" aria-label="Paroles">
+            <option value="">Paroles : toutes</option><option value="hide">Tout public</option>
+            <option value="only">Paroles crues</option>
+          </select>
+          <select name="sort" aria-label="Tri">
+            <option value="new">Nouveautés</option><option value="priceAsc">Prix croissant</option>
+            <option value="priceDesc">Prix décroissant</option><option value="title">Titre</option>
+            <option value="sales">Meilleures ventes</option><option value="rating">Meilleures notes</option>
+          </select>
+          <label class="check"><input name="inStock" type="checkbox"> En stock</label>
+        </form>
+        <p id="playerSale"><button type="button" id="buyPlayer"></button></p>
+        <div id="grid" class="grid"></div>
+        <div id="pager" class="actions">
+          <button type="button" id="previous">Précédent</button>
+          <span id="pageInfo"></span>
+          <button type="button" id="next">Suivant</button>
+        </div>
+        <div id="detail" hidden></div>
+      </div>
+
+      <div id="tab-ranking" class="tab" hidden>
+        <form id="rankingFilters">
+          <select name="by" aria-label="Classement"><option value="sales">Meilleures ventes</option><option value="rating">Meilleures notes</option></select>
+          <select name="period" aria-label="Période"><option value="week">7 derniers jours</option><option value="all">Depuis toujours</option></select>
+          <select name="explicit" aria-label="Paroles"><option value="">Paroles : toutes</option><option value="hide">Tout public</option><option value="only">Paroles crues</option></select>
+        </form>
+        <div id="ranking"></div>
+      </div>
+      <div id="tab-library" class="tab" hidden><div id="library"></div></div>
+
+      <div id="tab-mine" class="tab" hidden><div id="mine"></div></div>
+      <div id="tab-cart" class="tab" hidden><div id="cart"></div></div>
+      <div id="tab-revenue" class="tab" hidden><div id="revenue"></div></div>
+
+      <div id="tab-editor" class="tab" hidden>
+        <form id="album" novalidate>
+          <div class="columns">
+            <div class="stack">
+              <label>Nom du CD <input name="title" maxlength="80"></label>
+              <label>Artiste ou groupe <input name="artist" maxlength="60"></label>
+              <label>Label <input name="label" maxlength="60"></label>
+              <div class="row">
+                <label>Genre <select name="genre"></select></label>
+                <label id="customGenreRow" hidden>Votre genre <input name="customGenre" maxlength="30" placeholder="Synthwave, Gospel…"></label>
+                <label>Année RP <input name="year" type="number" min="1900" max="2100"></label>
+              </div>
+              <label>Description <textarea name="description" maxlength="500" rows="2"></textarea></label>
+              <label>Autres informations <textarea name="other" maxlength="500" rows="2"></textarea></label>
+              <label class="check"><input name="explicit" type="checkbox"> Paroles crues</label>
+              <label>Pochette fournie <select name="coverLibrary"></select></label>
+              <label id="coverUrlRow">Ou adresse d'une image autorisée <input name="coverUrl" maxlength="500" placeholder="https://… puis Ctrl+V"></label>
+              <button type="button" id="uploadImage" hidden>Ajouter mon image</button>
+              <img id="coverPreview" class="cover" alt="Aperçu de la pochette">
+            </div>
+            <div class="stack">
+              <h2>Pistes</h2>
+              <p id="sourceHelp"></p>
+              <ol id="tracks"></ol>
+              <button type="button" id="addTrack">+ Ajouter une autre piste</button>
+              <p id="summary"></p>
+              <p id="saveMessage" role="status"></p>
+              <div class="actions">
+                <button type="submit" id="save">Publier</button>
+                <button type="button" id="discard">Recommencer</button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div id="previewBar" hidden>
+        <span id="previewTitle"></span>
+        <progress id="previewProgress" max="1" value="0"></progress>
+        <span id="previewTime"></span>
+        <button type="button" id="previewStop">■ Arrêter</button>
+      </div>
+    </section>
+  </div>
+  <div id="device" class="backdrop" hidden>
+    <aside class="player" role="dialog" aria-modal="true" aria-label="Baladeur">
+      <div class="player-top">
+        <button type="button" id="deviceReduce" title="Mini écran, la musique continue (Échap)">Réduire</button>
+        <button type="button" id="deviceClose" title="Couper la musique et fermer" aria-label="Couper la musique et fermer">✕</button>
+      </div>
+      <div id="deviceShelf">
+        <h3>Choisissez un CD</h3>
+        <div id="devicePick">
+          <img id="pickCover" alt="">
+          <select id="pickCd" aria-label="CD à insérer"></select>
+          <button type="button" id="pickInsert">Insérer</button>
+        </div>
+        <p id="noCd">Vous n'avez aucun CD. Achetez-en un chez un disquaire.</p>
+      </div>
+      <div id="disc" class="disc empty"><img id="discCover" src="cd.svg" alt="" hidden></div>
+      <div class="lcd">
+        <div class="line"><small>CD AUDIO</small><small id="lcdState"></small></div>
+        <h2 id="lcdTitle"></h2>
+        <div id="lcdArtist"></div>
+        <div class="line" id="lcdTimes"><span id="lcdTrack"></span><span id="lcdTime"></span></div>
+        <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position dans la piste">
+        <p id="deviceMessage" role="status"></p>
+      </div>
+      <div id="deviceKeys" class="keys">
+        <button type="button" id="keyPrevious" title="Piste précédente" aria-label="Piste précédente">⏮︎</button>
+        <button type="button" id="keyStop" title="Arrêt" aria-label="Arrêt">■︎</button>
+        <button type="button" id="keyPlay" title="Lecture" aria-label="Lecture">▶︎</button>
+        <button type="button" id="keyNext" title="Piste suivante" aria-label="Piste suivante">⏭︎</button>
+        <button type="button" id="keyEject" title="Éjecter le CD" aria-label="Éjecter">⏏︎</button>
+      </div>
+      <div id="deviceModes" class="modes">
+        <button type="button" id="modeRepeat"></button>
+        <button type="button" id="modeShuffle">Aléatoire</button>
+        <button type="button" id="modeMute" title="Couper le son" aria-label="Couper le son">🔊</button>
+        <input type="range" id="playerVolume" min="0" max="100" step="5" aria-label="Volume">
+      </div>
+      <ol id="deviceTracks"></ol>
+      <select id="pickTrack" aria-label="Choisir une chanson" hidden></select>
+    </aside>
+  </div>
+  <div id="mini" class="mini" hidden>
+    <div class="mini-lcd">
+    <div class="line"><small id="miniState"></small><small id="miniTime"></small></div>
+    <div id="miniTitle"></div>
+    <progress id="miniProgress" max="1000" value="0"></progress>
+    </div>
+    <div class="mini-keys">
+      <button type="button" id="miniPrevious" title="Piste précédente" aria-label="Piste précédente">⏮︎</button>
+      <button type="button" id="miniPlay" title="Lecture ou pause" aria-label="Lecture ou pause">▶︎</button>
+      <button type="button" id="miniNext" title="Piste suivante" aria-label="Piste suivante">⏭︎</button>
+      <input type="range" id="miniVolume" min="0" max="100" step="5" aria-label="Volume">
+      <button type="button" id="miniExpand" title="Agrandir">⤢</button>
+    </div>
+  </div>
+  <script src="icons.js"></script>
+  <script src="pedlist.js"></script>
+  <script src="blipcolors.js"></script>
+  <script src="app.js"></script>
+  <script src="audio.js"></script>
+  <script src="shop.js"></script>
+  <script src="social.js"></script>
+  <script src="editor.js"></script>
+  <script src="cart.js"></script>
+  <script src="device.js"></script>
+  <script src="staff.js"></script>
+</body>
+</html>

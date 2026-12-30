@@ -1,0 +1,9 @@
+#adminNav { margin: 0 0 1em; }
+#staffNav button[aria-current="true"] { border-color: #9ccd89; color: #9ccd89; }
+.staff-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5em; margin: .4em 0; }
+.staff-row .grow { flex: 1; min-width: 16em; overflow-wrap: anywhere; }
+.staff-row input { width: auto; flex: 1; min-width: 9em; }
+.staff-small { font-size: .85em; color: #b8c0bf; overflow-wrap: anywhere; }
+.staff-small li { display: list-item; background: none; padding: .1em 0; }
+.staff-cover { width: 8em; border-radius: .4em; }
+.staff-edit { display: grid; gap: .5em; margin-top: 1em; padding: .8em; background: #272c30; border-radius: .6em; }
